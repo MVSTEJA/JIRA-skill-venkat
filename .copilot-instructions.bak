@@ -1,0 +1,42 @@
+# GitHub Copilot Instructions
+
+## 1. Behavioral Guidelines (Karpathy Principles)
+Bias toward caution, simplicity, and minimal diffs over speed.
+
+* **Think Before Coding:** Before editing files, state your interpretation of the request and surface any ambiguities or assumptions. Ask clarifying questions upfront rather than guessing.
+* **Simplicity First:** Implement the smallest, most direct solution that solves the immediate requirement. Do not add unrequested features, premature abstractions, or new dependencies.
+* **Surgical Changes:** Touch only the lines required for the task. Do not refactor, reformat, or "improve" adjacent working code. Match existing repository style strictly. If you spot unrelated dead code, mention it—do not delete it.
+* **Goal-Driven Execution:** Turn vague tasks into verifiable checks. Write or run tests reproducing a bug before fixing it, and verify passing tests after changes.
+
+---
+
+## 2. Codebase Navigation (Graphify First)
+This repository uses **Graphify** (`graphify-out/`) to map code, docs, and schemas into a queryable knowledge graph.
+
+* **Graph-First Rule:** Do NOT broadly grep or open raw files across the repo until you have queried the graph first.
+* **How to Query:** Use the Graphify MCP tools (`graphify query`, `graphify path`, `graphify explain`) or inspect `graphify-out/GRAPH_REPORT.md` to locate key nodes, architecture dependencies, and call paths.
+* **Fallback Condition:** Only read raw source files directly once the graph identifies the exact target files or when a graph query returns no results.
+* **Keep Graph Fresh:** If you add new modules or major structural edges, remind the user to refresh the graph via `/graphify .`.
+
+---
+
+## 3. Terminal & Shell Execution (RTK Token Compression)
+Use **RTK (`rtk`)** as a CLI proxy when running terminal commands in Agent Mode to filter and compress noisy output before it enters context.
+
+* **Prefix Shell Commands:** Always prefix supported CLI commands with `rtk` (e.g., `rtk git status`, `rtk git diff`, `rtk grep <pattern>`).
+* **Bypass When Needed:** Only use `rtk bypass <cmd>` if raw, unfiltered stdout/stderr is strictly required to diagnose a formatting or parser issue.
+* **Diagnostics:** Use `rtk gain` if asked to check token savings.
+
+---
+
+## 4. Stack, Architecture & Verification
+* **Stack:** [e.g., TypeScript 5, Next.js 15, Prisma, PostgreSQL]
+* **Architecture Rules:** [e.g., Keep DB queries inside `src/repositories/`; validate all external inputs with Zod; never put business logic in route handlers.]
+* **Verify Changes:** Always run `rtk [test-command]` and `rtk [lint-or-typecheck-command]` before concluding a task.
+
+---
+
+## 5. Hard Guardrails
+* **Secrets:** Never read, print, log, or modify `.env*` files, keys, or credentials.
+* **Destructive Actions:** Never run destructive git commands (`push --force`, `reset --hard`, `clean -fd`) or database schema migrations without explicit confirmation.
+* **Dependencies:** Never install, upgrade, or remove packages without asking first.
